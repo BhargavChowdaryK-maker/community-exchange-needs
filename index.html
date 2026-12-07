@@ -248,52 +248,58 @@
 
 <!-- CREATE POST / REQUEST EXCHANGE -->
 
-<form id="postForm" onsubmit="createPost(event)">
+<section id="create" class="page">
 
-    <label>Post Title</label>
-    <input id="postTitle"
-        placeholder="Example: Wireless Headphones"
-        required maxlength="70">
+    <div class="content-card">
+        <h1>Create First Post</h1>
+        <p>Share something with your community.</p>
 
-    <label>Category</label>
-    <select id="postCategory" required>
-        <option value="Exchange">Exchange</option>
-        <option value="Need">Need</option>
-        <option value="Giveaway">Giveaway</option>
-        <option value="Service">Service</option>
-    </select>
+        <form id="postForm" onsubmit="createPost(event)">
 
-    <label>Description</label>
-    <textarea id="postDescription"
-        placeholder="Describe your item or requirement..."
-        required maxlength="500"></textarea>
+            <label>Post Title</label>
+            <input id="postTitle"
+                placeholder="Example: Wireless Headphones"
+                required maxlength="70">
 
-    <label>Upload Item Picture / Illustration</label>
+            <label>Category</label>
+            <select id="postCategory" required>
+                <option value="Exchange">Exchange</option>
+                <option value="Need">Need</option>
+                <option value="Giveaway">Giveaway</option>
+                <option value="Service">Service</option>
+            </select>
 
-    <div class="upload-area">
-        <input
-            type="file"
-            id="postImage"
-            accept="image/png,image/jpeg,image/webp"
-            onchange="previewPostImage(event)">
+            <label>Description</label>
+            <textarea id="postDescription"
+                placeholder="Describe your item or requirement..."
+                required maxlength="500"></textarea>
 
-        <p>📷 Choose an image from your device</p>
-        <small>PNG, JPG or WEBP · Maximum 2 MB</small>
+            <label>Upload Item Picture / Illustration</label>
 
-        <img id="imagePreview"
-            alt="Selected image preview"
-            hidden>
+            <div class="upload-area">
+                <input type="file"
+                    id="postImage"
+                    accept="image/png,image/jpeg,image/webp"
+                    onchange="previewPostImage(event)">
+
+                <p>📷 Choose an image from your device</p>
+                <small>PNG, JPG or WEBP · Maximum 2 MB</small>
+
+                <img id="imagePreview"
+                    alt="Selected image preview"
+                    hidden>
+            </div>
+
+            <label>Location</label>
+            <input id="postLocation"
+                placeholder="Example: College Campus">
+
+            <button type="submit">Publish Post</button>
+
+        </form>
     </div>
 
-    <label>Location</label>
-    <input id="postLocation"
-        placeholder="Example: College Campus">
-
-    <button type="submit">Publish Post</button>
-
-</form>
-
-
+</section>
 <!-- ALL POSTS -->
 <section id="posts" class="page">
     <div class="section-heading">
