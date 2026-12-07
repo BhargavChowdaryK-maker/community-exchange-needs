@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Exchange & Needs</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="logo-section" href="#" onclick="showPage('home')">
+        <img src="co logo.jpg" alt="CEN Logo">
+        <span>Community Exchange<br><small>& Needs</small></span>
+    </a>
+
+    <nav>
+        <a href="#" onclick="showPage('home')">Home</a>
+        <a href="#" onclick="showPage('about')">About Us</a>
+        <a href="#" onclick="showPage('profile')">Profile</a>
+        <a href="#" onclick="showPage('help')">Help</a>
+    </nav>
+
+    <div class="nav-account">
+        <button id="authButton" onclick="handleAuth()">Login / Sign Up</button>
+    </div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+    <div class="hero">
+        <span class="eyebrow">CONNECT • EXCHANGE • GROW</span>
+        <h1>Community Exchange <span>& Needs</span></h1>
+        <p>
+            Give what you don't need. Find what you do.
+            Build a stronger community together.
+        </p>
+
+        <div class="search-box">
+            <input id="searchInput"
+                placeholder="Search posts, items, or keywords...">
+            <button onclick="searchPosts()">Search</button>
+        </div>
+
+        <div class="hero-actions">
+            <button onclick="showPage('create')">+ Create a Post</button>
+            <button class="outline-btn"
+                onclick="showPage('posts')">Explore Community</button>
+        </div>
+    </div>
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <h2>Explore Categories</h2>
+                <p>Find what your community is sharing.</p>
+            </div>
+        </div>
+
+        <div class="category-grid">
+            <div class="category-card" onclick="filterCategory('Exchange')">
+                <span>🔄</span>
+                <h3>Exchanges</h3>
+                <p>Swap items with others.</p>
+            </div>
+
+            <div class="category-card" onclick="filterCategory('Need')">
+                <span>📦</span>
+                <h3>Needs</h3>
+                <p>Find things you need.</p>
+            </div>
+
+            <div class="category-card" onclick="filterCategory('Giveaway')">
+                <span>🎁</span>
+                <h3>Giveaways</h3>
+                <p>Share items for free.</p>
+            </div>
+
+            <div class="category-card" onclick="filterCategory('Service')">
+                <span>🛠️</span>
+                <h3>Services</h3>
+                <p>Share your skills.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <h2>Recent Community Posts</h2>
+                <p>Discover what people are sharing.</p>
+            </div>
+            <button class="outline-btn"
+                onclick="showPage('posts')">View All →</button>
+        </div>
+        <div id="homePosts" class="listing-grid"></div>
+    </section>
+</section>
+
+
+<!-- ABOUT US -->
+<section id="about" class="page">
+    <div class="about-layout">
+        <div class="about-visual">
+            <span>🤝</span>
+            <h2>Better Together</h2>
+            <p>Connect • Exchange • Grow</p>
+        </div>
+
+        <div class="about-content">
+            <span class="eyebrow">WHO WE ARE</span>
+            <h1>About Us</h1>
+            <p>
+                Community Exchange & Needs is a community-driven
+                platform where students and members can exchange
+                items, share resources and fulfil needs.
+            </p>
+            <p>
+                Our goal is to make useful resources accessible
+                while encouraging sharing, cooperation and
+                sustainable communities.
+            </p>
+        </div>
+    </div>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <span>🔄</span>
+            <h3>Exchange Smartly</h3>
+            <p>Give unused items a new purpose.</p>
+        </div>
+        <div class="feature-card">
+            <span>♻️</span>
+            <h3>Reduce Waste</h3>
+            <p>Reuse resources instead of wasting them.</p>
+        </div>
+        <div class="feature-card">
+            <span>👥</span>
+            <h3>Build Community</h3>
+            <p>Help people connect and support each other.</p>
+        </div>
+    </div>
+</section>
+
+
+<!-- LOGIN AND SIGN UP -->
+<section id="auth" class="page">
+    <div class="auth-layout">
+        <div class="auth-welcome">
+            <span class="big-logo">👥</span>
+            <h1>In Community</h1>
+            <h2>Exchange & Needs</h2>
+            <p>Connect • Exchange • Grow</p>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button id="loginTab" onclick="setAuthMode('login')">
+                    Login
+                </button>
+                <button id="signupTab" onclick="setAuthMode('signup')">
+                    Sign Up
+                </button>
+            </div>
+
+            <form id="authForm" onsubmit="authenticate(event)">
+                <input id="authName" placeholder="Your Name"
+                    autocomplete="name" hidden>
+
+                <input id="authEmail" type="email"
+                    placeholder="Email Address" required
+                    autocomplete="email">
+
+                <input id="authPassword" type="password"
+                    placeholder="Password" required
+                    autocomplete="current-password">
+
+                <button id="authSubmit" type="submit">Login</button>
+            </form>
+
+            <p class="auth-note" id="authNote">
+                Don't have an account? Select Sign Up.
+            </p>
+        </div>
+    </div>
+</section>
+
+
+<!-- USER PROFILE -->
+<section id="profile" class="page">
+    <div class="profile-layout">
+
+        <aside class="sidebar">
+            <h2>My Account</h2>
+            <button onclick="showPage('profile')">👤 Profile</button>
+            <button onclick="showPage('my-posts')">📝 My Posts</button>
+            <button onclick="showPage('saved')">🔖 Saved Posts</button>
+            <button onclick="showPage('messages')">✉️ Messages</button>
+            <button onclick="showPage('notifications')">🔔 Notifications</button>
+            <button onclick="showPage('settings')">⚙️ Settings</button>
+            <button onclick="showPage('help')">❓ Help & Support</button>
+            <button onclick="logoutUser()">↪ Logout</button>
+        </aside>
+
+        <div class="profile-main">
+            <h1>User Profile</h1>
+
+            <div class="profile-top">
+                <div class="panel profile-panel">
+                    <div class="avatar">👤</div>
+                    <h2 id="profileName">Community Member</h2>
+                    <p id="profileEmail">Member</p>
+                    <button class="outline-btn"
+                        onclick="showPage('settings')">Edit Profile</button>
+                </div>
+
+                <div class="panel about-panel">
+                    <h2>About Me</h2>
+                    <p id="profileBio">
+                        Welcome to my community profile!
+                    </p>
+
+                    <h2>My Activity</h2>
+                    <div class="stats">
+                        <div><strong id="postCount">0</strong><span>Posts</span></div>
+                        <div><strong id="savedCount">0</strong><span>Saved</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="section-heading">
+                    <h2>My Recent Listings</h2>
+                    <button class="outline-btn"
+                        onclick="showPage('posts')">View All →</button>
+                </div>
+                <div id="profilePosts" class="listing-grid"></div>
+            </div>
+
+            <button onclick="showPage('create')">+ Create New Post</button>
+        </div>
+    </div>
+</section>
+
+
+<!-- CREATE POST / REQUEST EXCHANGE -->
+
+<form id="postForm" onsubmit="createPost(event)">
+
+    <label>Post Title</label>
+    <input id="postTitle"
+        placeholder="Example: Wireless Headphones"
+        required maxlength="70">
+
+    <label>Category</label>
+    <select id="postCategory" required>
+        <option value="Exchange">Exchange</option>
+        <option value="Need">Need</option>
+        <option value="Giveaway">Giveaway</option>
+        <option value="Service">Service</option>
+    </select>
+
+    <label>Description</label>
+    <textarea id="postDescription"
+        placeholder="Describe your item or requirement..."
+        required maxlength="500"></textarea>
+
+    <label>Upload Item Picture / Illustration</label>
+
+    <div class="upload-area">
+        <input
+            type="file"
+            id="postImage"
+            accept="image/png,image/jpeg,image/webp"
+            onchange="previewPostImage(event)">
+
+        <p>📷 Choose an image from your device</p>
+        <small>PNG, JPG or WEBP · Maximum 2 MB</small>
+
+        <img id="imagePreview"
+            alt="Selected image preview"
+            hidden>
+    </div>
+
+    <label>Location</label>
+    <input id="postLocation"
+        placeholder="Example: College Campus">
+
+    <button type="submit">Publish Post</button>
+
+</form>
+
+
+<!-- ALL POSTS -->
+<section id="posts" class="page">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">COMMUNITY MARKETPLACE</span>
+            <h1>Explore Posts</h1>
+            <p>Discover items, needs and services.</p>
+        </div>
+        <button onclick="showPage('create')">+ Create Post</button>
+    </div>
+
+    <div class="filter-bar">
+        <button onclick="filterCategory('All')">All</button>
+        <button onclick="filterCategory('Exchange')">Exchanges</button>
+        <button onclick="filterCategory('Need')">Needs</button>
+        <button onclick="filterCategory('Giveaway')">Giveaways</button>
+        <button onclick="filterCategory('Service')">Services</button>
+    </div>
+
+    <div id="allPosts" class="listing-grid"></div>
+</section>
+
+
+<!-- MY POSTS -->
+<section id="my-posts" class="page">
+    <h1>My Posts</h1>
+    <p class="muted">Manage your community listings.</p>
+    <div id="myPosts" class="listing-grid"></div>
+</section>
+
+
+<!-- SAVED POSTS -->
+<section id="saved" class="page">
+    <h1>Saved Posts</h1>
+    <p class="muted">Your favourite community listings.</p>
+    <div id="savedPosts" class="listing-grid"></div>
+</section>
+
+
+<!-- NOTIFICATIONS -->
+<section id="notifications" class="page">
+    <div class="section-heading">
+        <h1>Notifications</h1>
+        <button class="outline-btn" onclick="markAllRead()">
+            Mark all as read
+        </button>
+    </div>
+    <div id="notificationList" class="panel"></div>
+</section>
+
+
+<!-- MESSAGES -->
+<section id="messages" class="page">
+    <div class="content-card">
+        <h1>Messages</h1>
+        <p>Community conversations will appear here.</p>
+        <div class="empty-state">💬 No messages yet.</div>
+    </div>
+</section>
+
+
+<!-- ACCOUNT SETTINGS -->
+<section id="settings" class="page">
+    <div class="content-card">
+        <h1>Account Settings</h1>
+
+        <form onsubmit="saveSettings(event)">
+            <label>Display Name</label>
+            <input id="settingsName" required>
+
+            <label>Email Address</label>
+            <input id="settingsEmail" type="email" disabled>
+
+            <label>About Me</label>
+            <textarea id="settingsBio"
+                maxlength="250"
+                placeholder="Tell your community about yourself"></textarea>
+
+            <button type="submit">Save Changes</button>
+        </form>
+    </div>
+</section>
+
+
+<!-- HELP AND SUPPORT -->
+<section id="help" class="page">
+    <div class="content-card">
+        <span class="eyebrow">WE ARE HERE TO HELP</span>
+        <h1>Help & Support</h1>
+
+        <h2>Frequently Asked Questions</h2>
+
+        <details>
+            <summary>How do I create a post?</summary>
+            <p>Login, open Create a Post and fill in the required details.</p>
+        </details>
+
+        <details>
+            <summary>Is the platform free to use?</summary>
+            <p>CEN is designed as a community-sharing platform.</p>
+        </details>
+
+        <details>
+            <summary>How do I save a post?</summary>
+            <p>Open a listing and select the Save button.</p>
+        </details>
+
+        <details>
+            <summary>How do I report a suspicious user?</summary>
+            <p>Contact the platform administrator with relevant details.</p>
+        </details>
+
+        <h2>Still need help?</h2>
+        <p>Contact: support@community.com</p>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 Community Exchange & Needs | CEN</p>
+    <p>Connect • Exchange • Grow</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
