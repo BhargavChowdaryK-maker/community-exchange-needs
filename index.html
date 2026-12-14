@@ -167,6 +167,14 @@
             </div>
 
             <form id="authForm" onsubmit="authenticate(event)">
+                 <input
+           
+    id="authUsername"
+    type="text"
+    placeholder="Username"
+    autocomplete="username"
+    required
+>
                 <input id="authName" placeholder="Your Name"
                     autocomplete="name" hidden>
 
@@ -416,6 +424,82 @@
         <p>Contact: support@community.com</p>
     </div>
 </section>
+<!-- POST DETAILS PAGE -->
+<section id="post-details" class="page">
+
+    <button class="outline-btn" onclick="showPage('posts')">
+        ← Back to Posts
+    </button>
+
+    <div id="postDetailsContent"></div>
+
+</section>
+
+<!-- USER PREVIEW PAGE -->
+<section id="user-preview" class="page">
+
+    <button class="outline-btn" onclick="showPage('posts')">
+        ← Back to Posts
+    </button>
+
+    <div class="user-preview-card">
+
+        <!-- PROFILE HEADER -->
+        <div class="user-avatar">
+    <img id="previewProfilePic"
+         src="images/default-avatar.png"
+         alt="Profile Picture">
+</div>
+
+            <h1 id="previewUsername">Username</h1>
+
+        </div>
+
+        <!-- ABOUT ME -->
+        <div class="user-preview-info">
+            <h2>About Me</h2>
+            <p id="previewBio">No bio available.</p>
+        </div>
+
+        <!-- ACTIVITY -->
+        <div class="user-preview-activity">
+            <h2>Activity</h2>
+            <p id="previewActivity">No recent activity.</p>
+        </div>
+
+        <!-- RECENT LISTINGS -->
+        <div class="user-preview-posts">
+            <h2>My Recent Listings</h2>
+            <div id="previewUserPosts" class="listing-grid"></div>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 </main>
 
@@ -427,3 +511,18 @@
 <script src="script.js"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

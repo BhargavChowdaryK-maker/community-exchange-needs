@@ -8,7 +8,9 @@ let currentUser = JSON.parse(localStorage.getItem("cenUser") || "null");
 
 let posts = JSON.parse(localStorage.getItem("cenPosts") || "[]");
 
-let savedPosts = JSON.parse(localStorage.getItem("cenSaved") || "[]");
+let savedPosts = currentUser
+    ? JSON.parse(localStorage.getItem("cenSaved_" + currentUser.username) || "[]")
+    : [];
 
 let notifications = JSON.parse(
     localStorage.getItem("cenNotifications") || "[]"
@@ -17,11 +19,38 @@ let notifications = JSON.parse(
 let currentFilter = "All";
 let authMode = "login";
 
+// BACKEND API
+const API_URL = "http://127.0.0.1:8000/api/posts/";
+
+// FETCH POSTS FROM DJANGO
+async function fetchPosts() {
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch posts");
+        }
+
+        posts = await response.json();
+
+        renderHomePosts();
+        renderAllPosts();
+
+    } catch (error) {
+        console.error("Error fetching posts:", error);
+    }
+}
+
 
 // SAVE DATA
 function saveData() {
     localStorage.setItem("cenPosts", JSON.stringify(posts));
-    localStorage.setItem("cenSaved", JSON.stringify(savedPosts));
+    if (currentUser) {
+    localStorage.setItem(
+        "cenSaved_" + currentUser.username,
+        JSON.stringify(savedPosts)
+    );
+}
     localStorage.setItem("cenNotifications", JSON.stringify(notifications));
 }
 
@@ -103,6 +132,21 @@ function setAuthMode(mode) {
     authMode = mode;
 
     const name = document.getElementById("authName");
+const username = document.getElementById("authUsername");
+
+username.hidden = false;
+username.required = true;
+username.placeholder = mode === "login"
+    ? "Username"
+    : "Choose a Username";
+
+const email = document.getElementById("authEmail");
+
+email.hidden = mode === "login";
+email.required = mode === "signup";
+
+
+
     const loginTab = document.getElementById("loginTab");
     const signupTab = document.getElementById("signupTab");
     const submit = document.getElementById("authSubmit");
@@ -122,83 +166,71 @@ function setAuthMode(mode) {
 }
 
 
-// LOGIN / SIGN UP DEMO
-function authenticate(event) {
+
+// LOGIN / SIGN UP WITH DJANGO
+
+async function authenticate(event) {
     event.preventDefault();
 
-    const email = document.getElementById("authEmail").value
-        .trim().toLowerCase();
-
+    const name = document.getElementById("authName").value.trim();
+    const username = document.getElementById("authUsername").value.trim();
+    const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
 
-    const name = document.getElementById("authName").value.trim();
+    const isSignup = authMode === "signup";
 
-    if (password.length < 6) {
-        alert("Password must contain at least 6 characters.");
-        return;
-    }
+    const url = isSignup
+        ? "http://127.0.0.1:8000/api/register/"
+        : "http://127.0.0.1:8000/api/login/";
 
-    let accounts = JSON.parse(
-        localStorage.getItem("cenAccounts") || "[]"
-    );
+    const userData = isSignup
+        ? { username, email, password }
+        : { username, password };
 
-    if (authMode === "signup") {
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(userData)
+        });
 
-        if (!name) {
-            alert("Please enter your name.");
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert("Authentication failed:\n" + JSON.stringify(data));
             return;
         }
 
-        if (accounts.some(account => account.email === email)) {
-            alert("This email is already registered. Please login.");
-            return;
-        }
-
-        // Demo account only.
-        // Never store real passwords in frontend localStorage.
-        const account = {
-            name: name,
-            email: email
-        };
-
-        accounts.push(account);
-        localStorage.setItem("cenAccounts", JSON.stringify(accounts));
+        localStorage.setItem("cenToken", data.token);
 
         currentUser = {
-            name: name,
-            email: email,
+            name: name || data.username,
+            username: data.username,
+            email: data.email || email,
             bio: "Welcome to my community profile!"
         };
 
-    } else {
+        localStorage.setItem("cenUser", JSON.stringify(currentUser));
+savedPosts = JSON.parse(
+    localStorage.getItem("cenSaved_" + currentUser.username) || "[]"
+);
+        updateHeader();
+        document.getElementById("authForm").reset();
 
-        const account = accounts.find(account =>
-            account.email === email
-        );
+        alert(isSignup
+            ? "Account created successfully!"
+            : "Login successful!");
 
-        if (!account) {
-            alert("Account not found. Please sign up first.");
-            return;
-        }
+        showPage("about");
 
-        // This is a frontend demonstration, not secure login.
-        currentUser = {
-            name: account.name,
-            email: account.email,
-            bio: "Welcome to my community profile!"
-        };
+    } catch (error) {
+        console.error("Authentication error:", error);
+        alert("Cannot connect to the Django server.");
     }
-
-    localStorage.setItem("cenUser", JSON.stringify(currentUser));
-
-    updateHeader();
-
-    document.getElementById("authForm").reset();
-
-    alert("Welcome to Community Exchange & Needs!");
-
-    showPage("about");
 }
+
 
 
 // LOGOUT
@@ -206,8 +238,10 @@ function logoutUser() {
     if (!currentUser) return;
 
     localStorage.removeItem("cenUser");
+    localStorage.removeItem("cenToken");
 
     currentUser = null;
+    savedPosts = [];
 
     updateHeader();
 
@@ -278,9 +312,10 @@ function previewPostImage(event) {
 }
 
 
-// CREATE POST
+// CREATE POST - SAVE TO DJANGO
 
-function createPost(event) {
+
+async function createPost(event) {
     event.preventDefault();
 
     if (!currentUser) {
@@ -292,52 +327,79 @@ function createPost(event) {
     const category = document.getElementById("postCategory").value;
     const description = document.getElementById("postDescription").value.trim();
     const location = document.getElementById("postLocation").value.trim();
+    const imageFile = document.getElementById("postImage").files[0];
 
-    const post = {
-        id: Date.now().toString(),
-        title: title,
-        category: category,
-        description: description,
-        location: location,
-        image: selectedPostImage,
-        owner: currentUser.email,
-        ownerName: currentUser.name,
-        date: new Date().toLocaleDateString()
-    };
+    const postType = category === "Need" ? "REQUEST" : "OFFER";
 
-    posts.unshift(post);
+    const formData = new FormData();
 
-    notifications.unshift({
-        id: Date.now().toString(),
-        message: "Your post '" + title + "' was published.",
-        read: false
-    });
+    formData.append("title", title);
+    formData.append("category", category);
+    formData.append("description", description);
+    formData.append("location", location);
+    formData.append("post_type", postType);
 
-    saveData();
+    if (imageFile) {
+        formData.append("image", imageFile);
+    }
 
-    document.getElementById("postForm").reset();
-    document.getElementById("imagePreview").hidden = true;
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Authorization": "Token " + localStorage.getItem("cenToken")
+            },
+            body: formData
+        });
 
-    selectedPostImage = "";
+        const data = await response.json();
 
-    alert("Your post has been published!");
+        if (!response.ok) {
+            throw new Error(JSON.stringify(data));
+        }
 
-    showPage("my-posts");
+        posts.unshift(data);
+
+        saveData();
+
+        document.getElementById("postForm").reset();
+        document.getElementById("imagePreview").hidden = true;
+        selectedPostImage = "";
+
+        alert("Your post has been published!");
+
+        await fetchPosts();
+        showPage("posts");
+
+    } catch (error) {
+        console.error("Post creation error:", error);
+        alert("Unable to publish post: " + error.message);
+    }
 }
 
 
 // CREATE POST CARD
-function createPostCard(post) {
-    const isSaved = savedPosts.includes(post.id);
 
+function createPostCard(post) {
+    const isSaved = savedPosts.some(
+        savedId => String(savedId) === String(post.id)
+    );
+
+    // Use the first illustration as the post preview
+    const previewImage = post.images?.[0] || post.image || "";
+
+    const ownerName = post.owner_username || "Unknown";
     return `
         <article class="listing-card">
-        ${post.image ? `
-    <img class="listing-image"
-         src="${post.image}"
-         alt="${escapeHTML(post.title)}">
-` : ""}
+
+            ${previewImage ? `
+                <img class="listing-image"
+                     src="${previewImage}"
+                     alt="${escapeHTML(post.title)}">
+            ` : ""}
+
             <div class="listing-content">
+
                 <span class="tag">${escapeHTML(post.category)}</span>
 
                 <h3>${escapeHTML(post.title)}</h3>
@@ -345,31 +407,93 @@ function createPostCard(post) {
                 <p>${escapeHTML(post.description)}</p>
 
                 <div class="listing-meta">
-                    👤 ${escapeHTML(post.ownerName)}
+                    👤 ${escapeHTML(ownerName)}
                     <br>
                     📍 ${escapeHTML(post.location || "Location not specified")}
                     <br>
-                    📅 ${escapeHTML(post.date)}
+                    📅 ${escapeHTML(post.created_at || post.date || "Date unavailable")}
                 </div>
 
                 <div class="listing-actions">
+
                     <button class="outline-btn"
                         onclick="toggleSave('${post.id}')">
                         ${isSaved ? "♥ Saved" : "♡ Save"}
                     </button>
 
-                    ${currentUser && post.owner === currentUser.email
-                        ? `<button class="delete-btn"
-                            onclick="deletePost('${post.id}')">
-                            Delete
-                           </button>`
-                        : ""}
+                    <button class="outline-btn"
+                        onclick="openPostDetails('${post.id}')">
+                        View Details →
+                    </button>
+
                 </div>
             </div>
         </article>
     `;
 }
 
+// OPEN POST DETAILS
+function openPostDetails(id) {
+    const post = posts.find(
+        item => String(item.id) === String(id)
+    );
+
+    if (!post) {
+        alert("Post not found.");
+        return;
+    }
+
+    const images = post.images || (post.image ? [post.image] : []);
+
+    const ownerName = post.owner_username ||
+                      post.ownerName ||
+                      (post.owner ? "Community Member #" + post.owner : "Unknown");
+
+    document.getElementById("postDetailsContent").innerHTML = `
+        <div class="post-details-card">
+
+            <div class="post-details-images">
+                ${images.length
+                    ? images.map(image => `
+                        <img src="${image}" alt="${escapeHTML(post.title)}">
+                    `).join("")
+                    : `<div class="empty-state">No illustrations available.</div>`
+                }
+            </div>
+
+            <span class="tag">${escapeHTML(post.category)}</span>
+
+            <h1>${escapeHTML(post.title)}</h1>
+
+            <p>${escapeHTML(post.description)}</p>
+
+            <div class="post-details-meta">
+                <p>📍 ${escapeHTML(post.location || "Location not specified")}</p>
+                <p>👤 Posted by: ${escapeHTML(ownerName)}</p>
+                <p>📅 ${escapeHTML(post.created_at || post.date || "Date unavailable")}</p>
+            </div>
+
+            <div class="owner-preview">
+    <h3>Post Owner</h3>
+
+    ${post.owner_username
+        ? `<p>
+            <button class="owner-link"
+                onclick="openUserPreview('${escapeHTML(post.owner_username)}')">
+                @${escapeHTML(post.owner_username)}
+            </button>
+           </p>`
+        : `<p>Unknown</p>`
+    }
+
+    <p>Community member</p>
+</div>
+
+        </div>
+    `;
+
+    showPage("post-details");
+}
 
 // RENDER ALL POSTS
 function renderAllPosts() {
@@ -467,10 +591,14 @@ function toggleSave(id) {
         return;
     }
 
-    if (savedPosts.includes(id)) {
-        savedPosts = savedPosts.filter(savedId => savedId !== id);
+    const postId = String(id);
+
+    if (savedPosts.some(savedId => String(savedId) === postId)) {
+        savedPosts = savedPosts.filter(
+            savedId => String(savedId) !== postId
+        );
     } else {
-        savedPosts.push(id);
+        savedPosts.push(postId);
     }
 
     saveData();
@@ -478,19 +606,15 @@ function toggleSave(id) {
     renderAllPosts();
     renderHomePosts();
     renderProfile();
-
-    if (document.getElementById("saved").classList.contains("active")) {
-        renderSavedPosts();
-    }
+    renderSavedPosts();
 }
-
 
 // MY POSTS
 function renderMyPosts() {
     const container = document.getElementById("myPosts");
 
     const mine = posts.filter(post =>
-        post.owner === currentUser.email
+        post.owner_username === currentUser.username
     );
 
     container.innerHTML = mine.length
@@ -508,7 +632,9 @@ function renderSavedPosts() {
     const container = document.getElementById("savedPosts");
 
     const saved = posts.filter(post =>
-        savedPosts.includes(post.id)
+        savedPosts.some(savedId =>
+            String(savedId) === String(post.id)
+        )
     );
 
     container.innerHTML = saved.length
@@ -533,8 +659,8 @@ function renderProfile() {
         currentUser.bio || "Welcome to my community profile!";
 
     const mine = posts.filter(post =>
-        post.owner === currentUser.email
-    );
+    post.owner_username === currentUser.username
+);
 
     document.getElementById("postCount").textContent = mine.length;
     document.getElementById("savedCount").textContent = savedPosts.length;
@@ -627,6 +753,66 @@ function markAllRead() {
 
 // INITIALISE WEBSITE
 updateHeader();
-renderHomePosts();
-renderAllPosts();
+fetchPosts();
+//UserPreview
+
+async function openUserPreview(username) {
+    const userPosts = posts.filter(post =>
+        post.owner_username === username
+    );
+
+    document.getElementById("previewUsername").textContent =
+        "@" + username;
+
+    document.getElementById("previewBio").textContent = "Loading...";
+
+    document.getElementById("previewActivity").textContent =
+        userPosts.length + " community listings published";
+
+    document.getElementById("previewUserPosts").innerHTML =
+        userPosts.length
+            ? userPosts.slice(0, 3).map(createPostCard).join("")
+            : "<p>This member hasn't published any posts yet.</p>";
+
+    showPage("user-preview");
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:8000/api/users/${encodeURIComponent(username)}/`
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not load profile");
+        }
+
+        const profile = await response.json();
+
+        document.getElementById("previewBio").textContent =
+            profile.bio || "This member hasn't added a bio yet.";
+
+    } catch (error) {
+        console.error("Profile loading error:", error);
+
+        document.getElementById("previewBio").textContent =
+            "Unable to load About Me information.";
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

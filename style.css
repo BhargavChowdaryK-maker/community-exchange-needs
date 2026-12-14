@@ -863,5 +863,203 @@ footer p + p {
     height: 190px;
     object-fit: cover;
     display: block;
-    background: #102c36;
+    background: #202020;
+    border-radius: 10px 10px 0 0;
 }
+
+/* POST DETAILS PAGE */
+
+.post-details-card {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #2b2b2b;
+    border: 1px solid #444;
+    border-radius: 12px;
+}
+
+.post-details-images {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    margin-bottom: 25px;
+}
+
+.post-details-images img {
+    width: 100%;
+    max-height: 450px;
+    object-fit: contain;
+    background: #202020;
+    border-radius: 10px;
+}
+
+.post-details-card h1 {
+    color: white;
+    margin: 18px 0;
+}
+
+.post-details-card > p {
+    color: #ddd;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.post-details-meta {
+    margin-top: 25px;
+    padding: 15px;
+    background: #202020;
+    border-radius: 8px;
+    color: #ccc;
+}
+
+.owner-preview {
+    margin-top: 20px;
+    padding: 18px;
+    background: #383838;
+    border: 1px solid #555;
+    border-radius: 10px;
+}
+
+.owner-preview h3 {
+    margin-top: 0;
+    color: white;
+}
+
+.owner-preview p {
+    color: #ccc;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
